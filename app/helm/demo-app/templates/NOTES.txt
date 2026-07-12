@@ -1,0 +1,20 @@
+Deployed "{{ .Release.Name }}" (environment: {{ .Values.env }}) into namespace "{{ .Release.Namespace }}".
+
+Backend image:  {{ include "demo-app.backendImage" . }}
+Frontend image: {{ include "demo-app.frontendImage" . }}
+DB secret:      {{ include "demo-app.dbSecretName" . }}{{ if .Values.db.existingSecret }} (existing){{ else }} (created by this release){{ end }}
+
+Check rollout:
+  kubectl get pods -n {{ .Release.Namespace }}
+  kubectl logs -n {{ .Release.Namespace }} deploy/backend
+
+{{- if .Values.ingress.enabled }}
+
+Get the public URL (wait ~2-3 min for the ALB to provision):
+  kubectl get ingress demo-app -n {{ .Release.Namespace }} -o jsonpath="{.status.loadBalancer.ingress[0].hostname}"
+{{- else }}
+
+Ingress is disabled. Reach the frontend via port-forward:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/frontend 8080:80
+  # then open http://localhost:8080
+{{- end }}

@@ -1,0 +1,63 @@
+# Backend Deployment + Service.
+# Replace <ACCOUNT> with your AWS account ID (629108011299) after pushing the
+# image to ECR (see ../README.md). Or use `kubectl set image` / kustomize.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: demo-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: <ACCOUNT>.dkr.ecr.us-east-1.amazonaws.com/eks-demo-backend:latest
+          ports:
+            - containerPort: 3000
+          # Inject the DB connection info from the Secret as env vars.
+          envFrom:
+            - secretRef:
+                name: db-credentials
+          env:
+            - name: PORT
+              value: "3000"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: demo-app
+spec:
+  # ClusterIP: internal only. The frontend (nginx) reaches it as "backend:3000".
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 3000
+      targetPort: 3000

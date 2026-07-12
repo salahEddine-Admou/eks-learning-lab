@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# EKS manual step artifacts
+iam-policy.json
+iam-policy-latest.json
+kubeconfig*
+
+# App
+node_modules/
+dist/
+# Never commit the real secret (only the .example)
+app/k8s/db-secret.yaml
+
+# Cost-saving script runtime files
+scripts/.cost-saving-state.env
+scripts/.cost-saving-state.json
+scripts/rds-watch.log
+
+# Cursor / local assets
+assets/

@@ -1,0 +1,9 @@
+# Copy this file to terraform.tfvars and adjust if you like.
+# All values are optional; sensible defaults are set in variables.tf.
+
+region           = "us-east-1"
+name             = "fund"
+instance_type    = "t3.micro"
+desired_capacity = 2
+min_size         = 1
+max_size         = 3

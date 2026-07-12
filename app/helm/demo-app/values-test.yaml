@@ -1,0 +1,41 @@
+# TEST environment overrides.
+# Install into its own namespace:
+#   helm upgrade --install demo-app-test ./demo-app -f values-test.yaml `
+#     -n demo-app-test --create-namespace
+#
+# Test uses smaller, cheaper settings and lets the chart create the DB Secret
+# inline (fine for a throwaway test DB). For real secrets, use --set or
+# db.existingSecret instead of putting a password in this file.
+
+env: test
+
+backend:
+  replicaCount: 1
+  image:
+    tag: test
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  image:
+    tag: test
+
+db:
+  # Chart creates the "db-credentials" Secret from these values.
+  existingSecret: ""
+  host: "REPLACE_WITH_TEST_RDS_ENDPOINT"
+  port: "5432"
+  user: "appuser"
+  password: "REPLACE_WITH_TEST_PASSWORD"   # better: pass via --set db.password=...
+  name: "appdb"
+  ssl: "true"
+
+ingress:
+  enabled: true
+  scheme: internet-facing

@@ -1,0 +1,51 @@
+# PROD environment overrides.
+# Install into its own namespace:
+#   helm upgrade --install demo-app-prod ./demo-app -f values-prod.yaml `
+#     -n demo-app-prod --create-namespace
+#
+# Prod runs more replicas and references an EXISTING Secret you create out-of-band
+# (so no password ever lives in a values file / git). Create it first, e.g. from
+# the RDS Terraform output:
+#
+#   kubectl create secret generic db-credentials -n demo-app-prod `
+#     --from-literal=PGHOST=<prod-rds-endpoint> `
+#     --from-literal=PGPORT=5432 `
+#     --from-literal=PGUSER=appuser `
+#     --from-literal=PGPASSWORD=<password> `
+#     --from-literal=PGDATABASE=appdb `
+#     --from-literal=PGSSL=true
+
+env: prod
+
+backend:
+  replicaCount: 3
+  image:
+    tag: stable
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  replicaCount: 3
+  image:
+    tag: stable
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+db:
+  # Use the Secret created above; chart will NOT create/overwrite it.
+  existingSecret: "db-credentials"
+
+ingress:
+  enabled: true
+  scheme: internet-facing
+  # host: app.example.com   # set a real DNS name in prod if you have one

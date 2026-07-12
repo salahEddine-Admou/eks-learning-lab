@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust. All optional.
+
+region         = "us-east-1"
+cluster_name   = "eks-demo"   # must match the cluster in ../terraform
+db_name        = "appdb"
+db_username    = "appuser"
+# db_password  = "leave unset to auto-generate a strong password"
+instance_class = "db.t3.micro"
+engine_version = "16.3"

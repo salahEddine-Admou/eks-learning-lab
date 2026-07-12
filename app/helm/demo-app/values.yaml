@@ -1,0 +1,62 @@
+# Default values. Overridden per environment by values-test.yaml / values-prod.yaml.
+# Deploy each environment into its OWN namespace, e.g.:
+#   helm install demo-app ./demo-app -f values-test.yaml -n demo-app-test --create-namespace
+
+# A label applied to every resource so you can tell environments apart.
+env: dev
+
+# Shared image registry (your ECR). Individual repos/tags are set per component.
+image:
+  registry: "629108011299.dkr.ecr.us-east-1.amazonaws.com"
+  pullPolicy: IfNotPresent
+
+backend:
+  replicaCount: 2
+  image:
+    repository: eks-demo-backend
+    tag: latest
+  port: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: eks-demo-frontend
+    tag: latest
+  port: 80
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# Database connection. Two options:
+#  1) existingSecret: name a Secret you already created (recommended for prod,
+#     e.g. from the RDS Terraform output). When set, the chart does NOT create one.
+#  2) Leave existingSecret empty and fill the fields below; the chart creates a
+#     Secret named "db-credentials" for you (handy for test).
+db:
+  existingSecret: ""
+  host: ""
+  port: "5432"
+  user: "appuser"
+  password: ""
+  name: "appdb"
+  ssl: "true"
+
+# Ingress -> AWS ALB (needs the AWS Load Balancer Controller installed).
+ingress:
+  enabled: true
+  className: alb
+  scheme: internet-facing
+  # Optional host rule. Empty = match all paths on the ALB.
+  host: ""
+  extraAnnotations: {}

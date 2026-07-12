@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demo-app
+description: 3-tier demo app (React frontend + Express backend + PostgreSQL) for the EKS tutorial
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

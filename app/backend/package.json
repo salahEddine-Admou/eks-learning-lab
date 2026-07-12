@@ -1,0 +1,14 @@
+{
+  "name": "eks-demo-backend",
+  "version": "1.0.0",
+  "description": "Tiny Express + PostgreSQL API for the EKS tutorial",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}
